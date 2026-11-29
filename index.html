@@ -476,6 +476,18 @@
       pointer-events: auto;
     }
 
+    .info-header {
+      min-width: 0;
+    }
+
+    .info-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-width: 0;
+    }
+
     .info-place {
       font-size: 15px;
       font-weight: 650;
@@ -483,6 +495,32 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .map-type-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 650;
+      letter-spacing: 0.02em;
+      line-height: 1.35;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .map-type-pill.preset {
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #93c5fd;
+    }
+
+    .map-type-pill.custom {
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      color: #cbd5e1;
     }
 
     .info-coords {
@@ -649,9 +687,28 @@
         gap: 12px;
       }
 
-      .info-place {
-        font-size: 14px;
+      .info-header {
+        flex: 1;
         min-width: 0;
+      }
+
+      .info-title-row {
+        flex-direction: column;
+        align-items: flex-start;
+        flex-wrap: nowrap;
+        gap: 2px;
+      }
+
+      .info-place {
+        font-size: 13.5px;
+        line-height: 1.2;
+        min-width: 0;
+      }
+
+      .map-type-pill {
+        font-size: 9.5px;
+        padding: 1px 6px;
+        line-height: 1.3;
       }
 
       .info-coords {
@@ -818,8 +875,13 @@
     <main class="map-wrap">
       <div id="map"></div>
       <div class="info-box" id="infoBox">
-        <div class="info-place" id="infoPlace">Berlin</div>
-        <div class="info-coords" id="infoCoords">52.5170, 13.3889</div>
+        <div class="info-header">
+          <div class="info-title-row">
+            <div class="info-place" id="infoPlace">Berlin, Germany</div>
+            <span class="map-type-pill custom" id="infoTypeBadge">Custom Area</span>
+          </div>
+          <div class="info-coords" id="infoCoords">52.5170, 13.3889</div>
+        </div>
         <div class="info-metrics">
           <div class="info-area" id="infoArea">22,500 km²</div>
           <div class="info-dims" id="infoDims">150 × 150 km</div>
@@ -888,23 +950,23 @@
       const MAX_HEIGHT_KM = 18000;
 
       const TRANSIT_RUSH_PRESETS = {
-        amsterdam: { name: 'Amsterdam', lat: 52.3676, lon: 4.9041, width: 180, height: 220, unit: 'km' },
-        berlin: { name: 'Berlin', lat: 52.5170, lon: 13.3889, width: 120, height: 120, unit: 'km' },
-        boston: { name: 'Boston', lat: 42.3601, lon: -71.0589, width: 64.6, height: 74.6, unit: 'mi' },
-        chicago: { name: 'Chicago', lat: 41.8781, lon: -87.6298, width: 74.6, height: 74.6, unit: 'mi' },
-        hamburg: { name: 'Hamburg', lat: 53.5511, lon: 9.9937, width: 120, height: 120, unit: 'km' },
-        london: { name: 'London', lat: 51.5074, lon: -0.1278, width: 74.6, height: 74.6, unit: 'mi' },
-        los_angeles: { name: 'Los Angeles', lat: 34.0522, lon: -118.2437, width: 74.6, height: 74.6, unit: 'mi' },
-        melbourne: { name: 'Melbourne', lat: -37.8136, lon: 144.9631, width: 120, height: 120, unit: 'km' },
-        new_york: { name: 'New York', lat: 40.7128, lon: -74.0060, width: 74.6, height: 74.6, unit: 'mi' },
-        paris: { name: 'Paris', lat: 48.8566, lon: 2.3522, width: 120, height: 120, unit: 'km' },
-        san_francisco: { name: 'San Francisco', lat: 37.7749, lon: -122.4194, width: 73.3, height: 74.6, unit: 'mi' },
-        seattle: { name: 'Seattle', lat: 47.6062, lon: -122.3321, width: 74.6, height: 74.6, unit: 'mi' },
-        sydney: { name: 'Sydney', lat: -33.8688, lon: 151.2093, width: 87, height: 120, unit: 'km' },
-        tokyo: { name: 'Tokyo', lat: 35.6762, lon: 139.6503, width: 199.7, height: 200, unit: 'km' },
-        toronto: { name: 'Toronto', lat: 43.6532, lon: -79.3832, width: 120, height: 120, unit: 'km' },
-        venice: { name: 'Venice', lat: 45.4408, lon: 12.3155, width: 64, height: 64, unit: 'km' },
-        washington: { name: 'Washington', lat: 38.9072, lon: -77.0369, width: 74.6, height: 74.6, unit: 'mi' }
+        amsterdam: { name: 'Amsterdam', country: 'Netherlands', lat: 52.3676, lon: 4.9041, width: 180, height: 220, unit: 'km' },
+        berlin: { name: 'Berlin', country: 'Germany', lat: 52.5170, lon: 13.3889, width: 120, height: 120, unit: 'km' },
+        boston: { name: 'Boston', country: 'United States', lat: 42.3601, lon: -71.0589, width: 64.6, height: 74.6, unit: 'mi' },
+        chicago: { name: 'Chicago', country: 'United States', lat: 41.8781, lon: -87.6298, width: 74.6, height: 74.6, unit: 'mi' },
+        hamburg: { name: 'Hamburg', country: 'Germany', lat: 53.5511, lon: 9.9937, width: 120, height: 120, unit: 'km' },
+        london: { name: 'London', country: 'United Kingdom', lat: 51.5074, lon: -0.1278, width: 74.6, height: 74.6, unit: 'mi' },
+        los_angeles: { name: 'Los Angeles', country: 'United States', lat: 34.0522, lon: -118.2437, width: 74.6, height: 74.6, unit: 'mi' },
+        melbourne: { name: 'Melbourne', country: 'Australia', lat: -37.8136, lon: 144.9631, width: 120, height: 120, unit: 'km' },
+        new_york: { name: 'New York', country: 'United States', lat: 40.7128, lon: -74.0060, width: 74.6, height: 74.6, unit: 'mi' },
+        paris: { name: 'Paris', country: 'France', lat: 48.8566, lon: 2.3522, width: 120, height: 120, unit: 'km' },
+        san_francisco: { name: 'San Francisco', country: 'United States', lat: 37.7749, lon: -122.4194, width: 73.3, height: 74.6, unit: 'mi' },
+        seattle: { name: 'Seattle', country: 'United States', lat: 47.6062, lon: -122.3321, width: 74.6, height: 74.6, unit: 'mi' },
+        sydney: { name: 'Sydney', country: 'Australia', lat: -33.8688, lon: 151.2093, width: 87, height: 120, unit: 'km' },
+        tokyo: { name: 'Tokyo', country: 'Japan', lat: 35.6762, lon: 139.6503, width: 199.7, height: 200, unit: 'km' },
+        toronto: { name: 'Toronto', country: 'Canada', lat: 43.6532, lon: -79.3832, width: 120, height: 120, unit: 'km' },
+        venice: { name: 'Venice', country: 'Italy', lat: 45.4408, lon: 12.3155, width: 64, height: 64, unit: 'km' },
+        washington: { name: 'Washington', country: 'United States', lat: 38.9072, lon: -77.0369, width: 74.6, height: 74.6, unit: 'mi' }
       };
 
       const TILE_FILTER = 'invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%)';
@@ -936,6 +998,7 @@
       const statusBarEl = document.getElementById('statusBar');
       const statusTextEl = document.getElementById('statusText');
       const infoPlaceEl = document.getElementById('infoPlace');
+      const infoTypeBadgeEl = document.getElementById('infoTypeBadge');
       const infoCoordsEl = document.getElementById('infoCoords');
       const infoAreaEl = document.getElementById('infoArea');
       const infoDimsEl = document.getElementById('infoDims');
@@ -947,7 +1010,8 @@
         widthKm: 150,
         heightKm: 150,
         unit: 'km',
-        name: 'Berlin',
+        name: 'Berlin, Germany',
+        activePresetKey: '',
         tileKey: 'osmde'
       };
 
@@ -1108,6 +1172,42 @@
         }
       }
 
+      function findMatchingPresetKey(lat, lon, widthKm, heightKm) {
+        for (const [key, preset] of Object.entries(TRANSIT_RUSH_PRESETS)) {
+          const presetWidthKm = unitToKm(preset.width, preset.unit);
+          const presetHeightKm = unitToKm(preset.height, preset.unit);
+          if (
+            Math.abs(lat - preset.lat) < 1e-4 &&
+            Math.abs(lon - preset.lon) < 1e-4 &&
+            Math.abs(widthKm - presetWidthKm) < 0.05 &&
+            Math.abs(heightKm - presetHeightKm) < 0.05
+          ) {
+            return key;
+          }
+        }
+        return '';
+      }
+
+      function isTransitRushPresetState() {
+        if (!state.activePresetKey) return false;
+        const preset = TRANSIT_RUSH_PRESETS[state.activePresetKey];
+        if (!preset) return false;
+        const presetWidthKm = unitToKm(preset.width, preset.unit);
+        const presetHeightKm = unitToKm(preset.height, preset.unit);
+        return (
+          Math.abs(state.lat - preset.lat) < 1e-4 &&
+          Math.abs(state.lon - preset.lon) < 1e-4 &&
+          Math.abs(state.widthKm - presetWidthKm) < 0.05 &&
+          Math.abs(state.heightKm - presetHeightKm) < 0.05
+        );
+      }
+
+      function updateMapTypeBadge() {
+        const isPreset = isTransitRushPresetState();
+        infoTypeBadgeEl.textContent = isPreset ? 'Transit Rush Map' : 'Custom Area';
+        infoTypeBadgeEl.className = 'map-type-pill ' + (isPreset ? 'preset' : 'custom');
+      }
+
       function updateInfoBox() {
         const metrics = getAreaMetrics();
         const placeName = state.name || 'Selected Area';
@@ -1117,6 +1217,7 @@
         infoAreaEl.textContent = metrics.areaStr;
         infoDimsEl.textContent = metrics.dimsStr;
         mobileSummaryEl.textContent = `${placeName} • ${metrics.dimsStr}`;
+        updateMapTypeBadge();
       }
 
       function syncInputsFromState() {
@@ -1231,6 +1332,10 @@
           state.widthKm = w.km;
           state.heightKm = h.km;
 
+          const matchedPreset = findMatchingPresetKey(state.lat, state.lon, state.widthKm, state.heightKm);
+          state.activePresetKey = matchedPreset;
+          presetSelectEl.value = matchedPreset;
+
           drawRectangle(true);
           closeMobileDrawer();
           setStatus(`Updated rectangle (${formatNumber(w.raw, 1)} × ${formatNumber(h.raw, 1)} ${state.unit}).`, 'success');
@@ -1243,24 +1348,37 @@
         const preset = TRANSIT_RUSH_PRESETS[key];
         if (!preset) return;
 
-        state.name = preset.name;
+        const fullName = `${preset.name}, ${preset.country}`;
+        state.name = fullName;
         state.lat = preset.lat;
         state.lon = preset.lon;
         state.unit = preset.unit;
         state.widthKm = unitToKm(preset.width, preset.unit);
         state.heightKm = unitToKm(preset.height, preset.unit);
+        state.activePresetKey = key;
 
         hideSearchResults();
         syncInputsFromState();
         drawRectangle(true);
         closeMobileDrawer();
-        setStatus(`Loaded ${preset.name} (${preset.width} × ${preset.height} ${preset.unit}).`, 'success');
+        setStatus(`Loaded ${fullName} (${preset.width} × ${preset.height} ${preset.unit}).`, 'success');
       }
 
       // Search city via Nominatim
       function hideSearchResults() {
         searchResultsEl.classList.remove('open');
         searchResultsEl.innerHTML = '';
+      }
+
+      function formatNominatimPlaceName(item) {
+        const addr = item.address || {};
+        const firstSegment = item.display_name ? item.display_name.split(',')[0].trim() : '';
+        const city = (addr.city || addr.town || addr.village || firstSegment || item.name || 'Selected Place').trim();
+        const country = (addr.country || '').trim();
+        if (country && city.toLowerCase() !== country.toLowerCase()) {
+          return `${city}, ${country}`;
+        }
+        return city;
       }
 
       function selectNominatimResult(item, shouldCloseDrawer = true) {
@@ -1271,9 +1389,7 @@
           return;
         }
 
-        const shortName =
-          item.name ||
-          (item.display_name ? item.display_name.split(',')[0].trim() : 'Selected Place');
+        const formattedName = formatNominatimPlaceName(item);
 
         try {
           const w = parsePositiveDimensionInActiveUnit(widthEl.value || round1(kmToUnit(150)), 'Width', MAX_WIDTH_KM);
@@ -1287,7 +1403,8 @@
 
         state.lat = lat;
         state.lon = lon;
-        state.name = shortName;
+        state.name = formattedName;
+        state.activePresetKey = '';
         presetSelectEl.value = '';
 
         syncInputsFromState();
@@ -1296,7 +1413,7 @@
         if (shouldCloseDrawer) {
           closeMobileDrawer();
         }
-        setStatus(`Centered on ${item.display_name || shortName}.`, 'success');
+        setStatus(`Centered on ${formattedName}.`, 'success');
       }
 
       async function searchCity() {
@@ -1404,71 +1521,127 @@
         ctx.restore();
       }
 
-      function drawPngInfoCard(ctx) {
-        const metrics = getAreaMetrics();
-        const placeText = state.name || 'Selected Area';
-        const coordsText = `${state.lat.toFixed(4)}, ${state.lon.toFixed(4)}`;
+      function formatCoordsCompass(lat, lon) {
+        const latDir = lat >= 0 ? 'N' : 'S';
+        const lonDir = lon >= 0 ? 'E' : 'W';
+        return `${Math.abs(lat).toFixed(4)}° ${latDir}, ${Math.abs(lon).toFixed(4)}° ${lonDir}`;
+      }
 
-        const cardX = 28;
-        const cardY = 28;
-        const cardW = 540;
-        const padX = 32;
-        const padY = 28;
-        const innerW = cardW - padX * 2;
-        const cardH = padY + 38 + 34 + 20 + 54 + 28 + padY;
+      function drawPngFooter(ctx, canvasW, mapH, footerH) {
+        const FOOTER_FONT = 'Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const padX = 52;
+        const topY = mapH;
+        const row1H = 52;
+        const rowGap = 16;
+        const row2H = 28;
+        const blockH = row1H + rowGap + row2H;
+        const blockTopY = topY + (footerH - blockH) / 2;
+        const row1Y = blockTopY + row1H / 2;
+        const row2Y = blockTopY + row1H + rowGap + row2H / 2;
+
+        const areaKm2 = state.widthKm * state.heightKm;
+        const areaMi2 = (state.widthKm / KM_PER_MILE) * (state.heightKm / KM_PER_MILE);
+        const areaKmStr = `${formatNumber(areaKm2, areaKm2 < 100 ? 1 : 0)} km²`;
+        const areaMiStr = `${formatNumber(areaMi2, areaMi2 < 100 ? 1 : 0)} mi²`;
+        const primaryArea = state.unit === 'mi' ? areaMiStr : areaKmStr;
+        const secondaryArea = state.unit === 'mi' ? `(${areaKmStr})` : `(${areaMiStr})`;
+
+        const dimsKmStr = `${formatNumber(round1(state.widthKm), 1)} × ${formatNumber(round1(state.heightKm), 1)} km`;
+        const dimsMiStr = `${formatNumber(round1(state.widthKm / KM_PER_MILE), 1)} × ${formatNumber(round1(state.heightKm / KM_PER_MILE), 1)} mi`;
+        const dimsLine = state.unit === 'mi'
+          ? `${dimsMiStr} • ${dimsKmStr}`
+          : `${dimsKmStr} • ${dimsMiStr}`;
 
         ctx.save();
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.48)';
-        ctx.shadowBlur = 32;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 12;
 
-        drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 20);
-        ctx.fillStyle = 'rgba(21, 25, 34, 0.90)';
-        ctx.fill();
+        // Dark footer bar background (#0f172a) + subtle top border (#1e293b)
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, topY, canvasW, footerH);
 
-        ctx.shadowColor = 'transparent';
-        ctx.shadowBlur = 0;
-        ctx.shadowOffsetY = 0;
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, topY, canvasW, 2);
 
-        ctx.strokeStyle = 'rgba(62, 74, 100, 0.85)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
+        // Measure right side first so left title can truncate cleanly if ever needed
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'right';
 
-        let y = cardY + padY;
+        ctx.font = `700 34px ${FOOTER_FONT}`;
+        const secW = ctx.measureText(secondaryArea).width;
+        ctx.font = `800 50px ${FOOTER_FONT}`;
+        const priW = ctx.measureText(primaryArea).width;
+        const areaGap = 14;
+        const rightAreaTotalW = priW + areaGap + secW;
 
-        ctx.font = '650 30px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-        ctx.fillStyle = '#e6eaf2';
-        ctx.textBaseline = 'top';
-        ctx.fillText(truncateText(ctx, placeText, innerW), cardX + padX, y);
-        y += 38;
+        ctx.font = `600 28px ${FOOTER_FONT}`;
+        const dimsW = ctx.measureText(dimsLine).width;
+        const rightBlockW = Math.max(rightAreaTotalW, dimsW);
 
-        ctx.font = '400 22px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
-        ctx.fillStyle = '#939db2';
-        ctx.fillText(coordsText, cardX + padX, y);
-        y += 34;
+        // Draw right side row 1: primary area (50px ExtraBold #60a5fa) + converted value (34px Bold #f1f5f9)
+        const rightX = canvasW - padX;
+        ctx.font = `700 34px ${FOOTER_FONT}`;
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillText(secondaryArea, rightX, row1Y + 4);
 
-        ctx.beginPath();
-        ctx.moveTo(cardX + padX, y);
-        ctx.lineTo(cardX + cardW - padX, y);
-        ctx.strokeStyle = 'rgba(42, 49, 66, 0.95)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        y += 20;
-
-        ctx.font = '700 44px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+        ctx.font = `800 50px ${FOOTER_FONT}`;
         ctx.fillStyle = '#60a5fa';
-        ctx.fillText(metrics.areaStr, cardX + padX, y);
-        y += 54;
+        ctx.fillText(primaryArea, rightX - secW - areaGap, row1Y);
 
-        ctx.font = '500 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-        ctx.fillStyle = '#939db2';
-        ctx.fillText(metrics.dimsStr, cardX + padX, y);
+        // Draw right side row 2: dimensions in both units (28px SemiBold #e2e8f0)
+        ctx.font = `600 28px ${FOOTER_FONT}`;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(dimsLine, rightX, row2Y);
+
+        // Draw left side: City & Country title (52px ExtraBold #ffffff) + Map Type Pill Badge (24px Bold, 10px 20px pad)
+        const maxLeftW = Math.max(240, canvasW - padX * 2 - rightBlockW - 40);
+        const placeText = state.name || 'Selected Area';
+        const coordsText = formatCoordsCompass(state.lat, state.lon);
+
+        const isPreset = isTransitRushPresetState();
+        const badgeLabel = isPreset ? 'Transit Rush Map' : 'Custom Area';
+        ctx.font = `700 24px ${FOOTER_FONT}`;
+        const badgeTextW = ctx.measureText(badgeLabel).width;
+        const badgePadX = 20;
+        const badgePadY = 10;
+        const badgeW = badgeTextW + badgePadX * 2;
+        const badgeH = 24 + badgePadY * 2;
+        const badgeGap = 20;
+
+        const maxPlaceW = Math.max(140, maxLeftW - badgeW - badgeGap);
+
+        ctx.textAlign = 'left';
+        ctx.font = `800 52px ${FOOTER_FONT}`;
+        ctx.fillStyle = '#ffffff';
+        const fittedPlace = truncateText(ctx, placeText, maxPlaceW);
+        const fittedPlaceW = ctx.measureText(fittedPlace).width;
+        ctx.fillText(fittedPlace, padX, row1Y);
+
+        // Pill badge aligned cleanly next to the title
+        const badgeX = padX + fittedPlaceW + badgeGap;
+        const badgeY = row1Y - badgeH / 2;
+        drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, badgeH / 2);
+        ctx.fillStyle = isPreset ? 'rgba(59, 130, 246, 0.22)' : 'rgba(148, 163, 184, 0.16)';
+        ctx.fill();
+        ctx.strokeStyle = isPreset ? 'rgba(59, 130, 246, 0.55)' : 'rgba(148, 163, 184, 0.38)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.font = `700 24px ${FOOTER_FONT}`;
+        ctx.fillStyle = isPreset ? '#93c5fd' : '#e2e8f0';
+        ctx.textAlign = 'center';
+        ctx.fillText(badgeLabel, badgeX + badgeW / 2, row1Y + 1);
+
+        // Left side row 2: coordinates (28px SemiBold #e2e8f0), 16px below title
+        ctx.textAlign = 'left';
+        ctx.font = `600 28px ${FOOTER_FONT}`;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillText(coordsText, padX, row2Y);
 
         ctx.restore();
       }
 
-      // Export map at 2x resolution to PNG
+      // Export map at wide auto-framed 1600x1240 resolution to PNG
+      const providerSupports2x = new Map();
+
       function loadTileImage(url) {
         return new Promise((resolve) => {
           const img = new Image();
@@ -1480,60 +1653,124 @@
         });
       }
 
+      function buildTileUrl(provider, zoom, x, y, use2x) {
+        const sub =
+          provider.subdomains.length > 0
+            ? provider.subdomains[Math.abs(x + y) % provider.subdomains.length]
+            : '';
+        let url = provider.url
+          .replace('{s}', sub)
+          .replace('{z}', zoom)
+          .replace('{x}', x)
+          .replace('{y}', y);
+        if (use2x && /\.png(\?|$)/.test(url)) {
+          url = url.replace(/\.png(\?|$)/, '@2x.png$1');
+        }
+        return url;
+      }
+
       async function renderPng2xBlob() {
         const provider = TILE_PROVIDERS[state.tileKey] || TILE_PROVIDERS.osmde;
-        const size = map.getSize();
-        const W = size.x;
-        const H = size.y;
-        const scale = 2;
+        const CANVAS_W = 1600;
+        const MAP_H = 1100;
+        const includeFooter = chkPngInfoCardEl.checked;
+        const FOOTER_H = includeFooter ? 220 : 0;
+        const CANVAS_H = MAP_H + FOOTER_H; // 1320 with footer
+        const FILL_RATIO = 0.80;
 
-        const canvas = document.createElement('canvas');
-        canvas.width = W * scale;
-        canvas.height = H * scale;
-        const ctx = canvas.getContext('2d');
+        const bounds = currentBounds || computeBounds(state.lat, state.lon, state.widthKm, state.heightKm);
+        const [[south, west], [north, east]] = bounds;
 
-        ctx.fillStyle = '#141821';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        // Project rectangle corners in Web Mercator zoom-0 pixel space (256x256 world)
+        const nw0 = map.project([north, west], 0);
+        const se0 = map.project([south, east], 0);
+        const rectW0 = Math.max(Math.abs(se0.x - nw0.x), 1e-6);
+        const rectH0 = Math.max(Math.abs(se0.y - nw0.y), 1e-6);
+        const centerX0 = (nw0.x + se0.x) / 2;
+        const centerY0 = (nw0.y + se0.y) / 2;
 
-        const mapZoom = map.getZoom();
-        const exportZoom = Math.min(Math.round(mapZoom) + 1, provider.maxZoom);
-        const tileScale = Math.pow(2, 1 - (exportZoom - mapZoom));
-        const tileDrawSize = 256 * tileScale;
-        const maxTile = Math.pow(2, exportZoom);
+        // Calculate exact continuous zoom so the rectangle spans 80% of the 1600x1100 map area (~10% margin on tighter axis)
+        const availW = CANVAS_W * FILL_RATIO;
+        const availH = MAP_H * FILL_RATIO;
+        const rawExactZoom = Math.min(Math.log2(availW / rectW0), Math.log2(availH / rectH0));
+        const exactZoom = Math.max(1, Math.min(rawExactZoom, provider.maxZoom));
 
-        const centerPoint = map.project(map.getCenter(), exportZoom);
-        const halfWInTz = (W / 2) * Math.pow(2, exportZoom - mapZoom);
-        const halfHInTz = (H / 2) * Math.pow(2, exportZoom - mapZoom);
+        // Probe @2x tile support once per provider, falling back cleanly to standard tiles
+        let use2x = false;
+        const zoomFor2x = Math.max(1, Math.min(Math.ceil(exactZoom - 1), provider.maxZoom));
+        if (providerSupports2x.has(state.tileKey)) {
+          use2x = providerSupports2x.get(state.tileKey);
+        } else {
+          const maxTileProbe = Math.pow(2, zoomFor2x);
+          const probeTx = ((Math.floor((centerX0 * maxTileProbe) / 256) % maxTileProbe) + maxTileProbe) % maxTileProbe;
+          const probeTy = Math.max(0, Math.min(maxTileProbe - 1, Math.floor((centerY0 * maxTileProbe) / 256)));
+          const probeUrl = buildTileUrl(provider, zoomFor2x, probeTx, probeTy, true);
+          const probeImg = await loadTileImage(probeUrl);
+          use2x = Boolean(probeImg && probeImg.naturalWidth >= 512);
+          providerSupports2x.set(state.tileKey, use2x);
+        }
 
-        const minTx = Math.floor((centerPoint.x - halfWInTz) / 256);
-        const maxTx = Math.floor((centerPoint.x + halfWInTz) / 256);
-        const minTy = Math.max(0, Math.floor((centerPoint.y - halfHInTz) / 256));
-        const maxTy = Math.min(maxTile - 1, Math.floor((centerPoint.y + halfHInTz) / 256));
+        const tileZoom = use2x
+          ? zoomFor2x
+          : Math.max(1, Math.min(Math.ceil(exactZoom), provider.maxZoom));
+
+        const maxTile = Math.pow(2, tileZoom);
+        const scale = Math.pow(2, exactZoom - tileZoom);
+        const tileDrawSize = 256 * scale;
+        const centerPxTzX = centerX0 * maxTile;
+        const centerPxTzY = centerY0 * maxTile;
+
+        const halfWInTz = (CANVAS_W / 2) / scale;
+        const halfHInTz = (MAP_H / 2) / scale;
+
+        const minTx = Math.floor((centerPxTzX - halfWInTz) / 256);
+        const maxTx = Math.floor((centerPxTzX + halfWInTz) / 256);
+        const minTy = Math.max(0, Math.floor((centerPxTzY - halfHInTz) / 256));
+        const maxTy = Math.min(maxTile - 1, Math.floor((centerPxTzY + halfHInTz) / 256));
 
         const jobs = [];
         for (let tx = minTx; tx <= maxTx; tx++) {
           const wrappedTx = ((tx % maxTile) + maxTile) % maxTile;
           for (let ty = minTy; ty <= maxTy; ty++) {
-            const sub =
-              provider.subdomains.length > 0
-                ? provider.subdomains[Math.abs(wrappedTx + ty) % provider.subdomains.length]
-                : '';
-            const url = provider.url
-              .replace('{s}', sub)
-              .replace('{z}', exportZoom)
-              .replace('{x}', wrappedTx)
-              .replace('{y}', ty);
-            const dx = W + (tx * 256 - centerPoint.x) * tileScale;
-            const dy = H + (ty * 256 - centerPoint.y) * tileScale;
-            jobs.push({ url, dx, dy });
+            const url = buildTileUrl(provider, tileZoom, wrappedTx, ty, use2x);
+            const dx = CANVAS_W / 2 + (tx * 256 - centerPxTzX) * scale;
+            const dy = MAP_H / 2 + (ty * 256 - centerPxTzY) * scale;
+            jobs.push({ url, dx, dy, wrappedTx, ty });
           }
         }
 
-        const images = await Promise.all(jobs.map((j) => loadTileImage(j.url)));
-        const loadedCount = images.filter(Boolean).length;
+        let images = await Promise.all(jobs.map((j) => loadTileImage(j.url)));
+        let loadedCount = images.filter(Boolean).length;
+
+        // Safety fallback to standard tiles if @2x tiles failed mid-fetch
+        if (loadedCount === 0 && use2x) {
+          providerSupports2x.set(state.tileKey, false);
+          images = await Promise.all(
+            jobs.map((j) => loadTileImage(buildTileUrl(provider, tileZoom, j.wrappedTx, j.ty, false)))
+          );
+          loadedCount = images.filter(Boolean).length;
+        }
+
         if (loadedCount === 0) {
           throw new Error('Could not load map tiles for PNG export. Try switching the tile server.');
         }
+
+        const canvas = document.createElement('canvas');
+        canvas.width = CANVAS_W;
+        canvas.height = CANVAS_H;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        // Fill dark map background
+        ctx.fillStyle = '#141821';
+        ctx.fillRect(0, 0, CANVAS_W, MAP_H);
+
+        // Clip all map rendering cleanly to the top 1600x1100 map region
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, CANVAS_W, MAP_H);
+        ctx.clip();
 
         // Draw dark-filtered base tiles
         ctx.save();
@@ -1545,51 +1782,50 @@
         });
         ctx.restore();
 
-        // Draw sleek blue rectangle (subtle translucent fill, glowing stroke, and edge dimension pills)
-        if (currentBounds) {
-          const [[south, west], [north, east]] = currentBounds;
-          const nw = map.latLngToContainerPoint([north, west]);
-          const se = map.latLngToContainerPoint([south, east]);
-          const rx = nw.x * scale;
-          const ry = nw.y * scale;
-          const rw = (se.x - nw.x) * scale;
-          const rh = (se.y - nw.y) * scale;
+        // Draw sleek blue rectangle (subtle translucent fill, glowing stroke, and centered edge badges)
+        const zoomScale = Math.pow(2, exactZoom);
+        const rw = rectW0 * zoomScale;
+        const rh = rectH0 * zoomScale;
+        const rx = (CANVAS_W - rw) / 2;
+        const ry = (MAP_H - rh) / 2;
 
-          ctx.save();
-          ctx.fillStyle = `rgba(59, 130, 246, ${RECT_FILL_OPACITY})`;
-          ctx.fillRect(rx, ry, rw, rh);
+        ctx.save();
+        ctx.fillStyle = `rgba(59, 130, 246, ${RECT_FILL_OPACITY})`;
+        ctx.fillRect(rx, ry, rw, rh);
 
-          ctx.shadowColor = 'rgba(59, 130, 246, 0.65)';
-          ctx.shadowBlur = 14;
-          ctx.strokeStyle = RECT_COLOR;
-          ctx.lineWidth = RECT_WEIGHT * scale;
-          ctx.strokeRect(rx, ry, rw, rh);
-          ctx.restore();
+        ctx.shadowColor = 'rgba(59, 130, 246, 0.65)';
+        ctx.shadowBlur = 14;
+        ctx.strokeStyle = RECT_COLOR;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(rx, ry, rw, rh);
+        ctx.restore();
 
-          const disp = getDisplayDims();
-          drawEdgePill(ctx, rx + rw / 2, ry, `${formatNumber(disp.w, 1)} ${state.unit}`);
-          drawEdgePill(ctx, rx, ry + rh / 2, `${formatNumber(disp.h, 1)} ${state.unit}`);
-        }
+        const disp = getDisplayDims();
+        drawEdgePill(ctx, rx + rw / 2, ry, `${formatNumber(disp.w, 1)} ${state.unit}`);
+        drawEdgePill(ctx, rx, ry + rh / 2, `${formatNumber(disp.h, 1)} ${state.unit}`);
 
-        // Infographic Info Card in top-left corner when checked
-        if (chkPngInfoCardEl.checked) {
-          drawPngInfoCard(ctx);
-        }
-
-        // Draw attribution badge in bottom-right corner
+        // Subtle OpenStreetMap attribution in bottom-right corner of map canvas above footer bar
         const attrText = provider.exportAttr;
         ctx.save();
-        ctx.font = '22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.font = '500 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         const textW = ctx.measureText(attrText).width;
-        const padX = 16;
-        const boxW = textW + padX * 2;
-        const boxH = 38;
-        ctx.fillStyle = 'rgba(13, 16, 23, 0.78)';
-        ctx.fillRect(canvas.width - boxW, canvas.height - boxH, boxW, boxH);
-        ctx.fillStyle = '#cbd5e1';
+        const attrPadX = 12;
+        const attrBoxW = textW + attrPadX * 2;
+        const attrBoxH = 28;
+        ctx.fillStyle = 'rgba(13, 16, 23, 0.72)';
+        ctx.fillRect(CANVAS_W - attrBoxW, MAP_H - attrBoxH, attrBoxW, attrBoxH);
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(attrText, canvas.width - boxW + padX, canvas.height - boxH / 2);
+        ctx.fillText(attrText, CANVAS_W - attrBoxW + attrPadX, MAP_H - attrBoxH / 2);
         ctx.restore();
+
+        ctx.restore(); // end map clip
+
+        // Separate 1600x140 bottom info footer bar
+        if (includeFooter) {
+          drawPngFooter(ctx, CANVAS_W, MAP_H, FOOTER_H);
+        }
 
         const blob = await new Promise((resolve, reject) => {
           try {
@@ -1750,7 +1986,10 @@
         state.heightKm = hKm <= MAX_HEIGHT_KM ? hKm : 150;
         state.name = params.get('name') || 'Shared Location';
         state.tileKey = tiles && TILE_PROVIDERS[tiles] ? tiles : 'osmde';
-        presetSelectEl.value = '';
+
+        const matchedPreset = findMatchingPresetKey(state.lat, state.lon, state.widthKm, state.heightKm);
+        state.activePresetKey = matchedPreset;
+        presetSelectEl.value = matchedPreset;
 
         setTileProvider(state.tileKey);
         syncInputsFromState();
@@ -1801,6 +2040,27 @@
       [widthEl, heightEl].forEach((input) => {
         input.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') applyFromInputs();
+        });
+        input.addEventListener('input', () => {
+          if (!state.activePresetKey) return;
+          const preset = TRANSIT_RUSH_PRESETS[state.activePresetKey];
+          if (!preset) return;
+          const curW = Number(widthEl.value);
+          const curH = Number(heightEl.value);
+          const curWKm = Number.isFinite(curW) && curW > 0 ? unitToKm(curW) : NaN;
+          const curHKm = Number.isFinite(curH) && curH > 0 ? unitToKm(curH) : NaN;
+          const presetWKm = unitToKm(preset.width, preset.unit);
+          const presetHKm = unitToKm(preset.height, preset.unit);
+          if (
+            !Number.isFinite(curWKm) ||
+            !Number.isFinite(curHKm) ||
+            Math.abs(curWKm - presetWKm) >= 0.05 ||
+            Math.abs(curHKm - presetHKm) >= 0.05
+          ) {
+            state.activePresetKey = '';
+            presetSelectEl.value = '';
+            updateMapTypeBadge();
+          }
         });
       });
 
