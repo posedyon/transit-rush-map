@@ -514,32 +514,198 @@
       color: var(--text-muted);
     }
 
+    .mobile-drawer-bar {
+      display: none;
+    }
+
     @media (max-width: 780px) {
-      .app {
-        flex-direction: column;
+      html, body {
+        height: 100dvh;
       }
+
+      .app {
+        display: block;
+        width: 100vw;
+        height: 100dvh;
+        position: relative;
+      }
+
+      .map-wrap,
+      #map {
+        width: 100vw;
+        height: 100dvh;
+      }
+
       .sidebar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
         width: 100%;
         min-width: 0;
-        max-height: 48vh;
+        max-height: 78dvh;
+        z-index: 1200;
         border-right: none;
+        border-top: 1px solid var(--border);
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.6);
+        transform: translateY(calc(100% - 56px));
+        transition: transform 0.25s ease;
+        overflow: hidden;
+      }
+
+      .sidebar.drawer-open {
+        transform: translateY(0);
+      }
+
+      .sidebar-header {
+        display: none;
+      }
+
+      .mobile-drawer-bar {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        height: 56px;
+        flex-shrink: 0;
+        padding: 6px 16px 8px;
         border-bottom: 1px solid var(--border);
+        background: var(--panel);
+        cursor: pointer;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
       }
+
+      .drawer-pill {
+        width: 36px;
+        height: 4px;
+        border-radius: 999px;
+        background: #465068;
+        margin: 0 auto 6px;
+        flex-shrink: 0;
+      }
+
+      .drawer-bar-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .drawer-summary {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+
+      .drawer-toggle-btn {
+        min-height: 32px;
+        padding: 4px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 6px;
+        background: rgba(59, 130, 246, 0.16);
+        border-color: rgba(59, 130, 246, 0.4);
+        color: #93c5fd;
+        flex-shrink: 0;
+      }
+
+      .sidebar-content {
+        padding: 14px 16px;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      select {
+        font-size: 16px;
+        min-height: 44px;
+      }
+
+      button:not(.drawer-toggle-btn) {
+        min-height: 44px;
+      }
+
+      .checkbox-row {
+        min-height: 44px;
+        font-size: 14px;
+      }
+
       .info-box {
-        width: 230px;
         top: 10px;
+        left: 10px;
         right: 10px;
-        padding: 10px 12px;
+        width: auto;
+        padding: 8px 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
       }
+
+      .info-place {
+        font-size: 14px;
+        min-width: 0;
+      }
+
+      .info-coords {
+        display: none;
+      }
+
+      .info-metrics {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: none;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 1px;
+        flex-shrink: 0;
+        text-align: right;
+      }
+
       .info-area {
-        font-size: 18px;
+        font-size: 15px;
+        line-height: 1.15;
+      }
+
+      .info-dims {
+        font-size: 11px;
+        line-height: 1.15;
+      }
+
+      .leaflet-top.leaflet-left {
+        top: 58px;
+      }
+
+      .leaflet-bottom.leaflet-right {
+        bottom: 66px;
       }
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
+      <div class="mobile-drawer-bar" id="mobileDrawerBar">
+        <div class="drawer-pill" aria-hidden="true"></div>
+        <div class="drawer-bar-row">
+          <span class="drawer-summary" id="mobileSummary">Berlin • 150 × 150 km</span>
+          <button
+            type="button"
+            class="drawer-toggle-btn"
+            id="btnDrawerToggle"
+            aria-expanded="false"
+            aria-controls="sidebar"
+          >Edit</button>
+        </div>
+      </div>
+
       <div class="sidebar-header">
         <h1>City Area <span class="badge">OSM</span></h1>
         <p>Visualize a rectangular area centered on any city.</p>
@@ -613,6 +779,7 @@
             <option value="hamburg">Hamburg — 120 × 120 km</option>
             <option value="london">London — 74.6 × 74.6 mi</option>
             <option value="los_angeles">Los Angeles — 74.6 × 74.6 mi</option>
+            <option value="melbourne">Melbourne — 120 × 120 km</option>
             <option value="new_york">New York — 74.6 × 74.6 mi</option>
             <option value="paris">Paris — 120 × 120 km</option>
             <option value="san_francisco">San Francisco — 73.3 × 74.6 mi</option>
@@ -636,8 +803,9 @@
           </label>
           <div class="actions">
             <button id="btnPng" type="button">Save as PNG</button>
-            <button id="btnShare" type="button">Copy share link</button>
+            <button id="btnCopyPng" type="button">Copy as PNG</button>
           </div>
+          <button id="btnShare" type="button">Copy share link</button>
         </div>
       </div>
 
@@ -727,6 +895,7 @@
         hamburg: { name: 'Hamburg', lat: 53.5511, lon: 9.9937, width: 120, height: 120, unit: 'km' },
         london: { name: 'London', lat: 51.5074, lon: -0.1278, width: 74.6, height: 74.6, unit: 'mi' },
         los_angeles: { name: 'Los Angeles', lat: 34.0522, lon: -118.2437, width: 74.6, height: 74.6, unit: 'mi' },
+        melbourne: { name: 'Melbourne', lat: -37.8136, lon: 144.9631, width: 120, height: 120, unit: 'km' },
         new_york: { name: 'New York', lat: 40.7128, lon: -74.0060, width: 74.6, height: 74.6, unit: 'mi' },
         paris: { name: 'Paris', lat: 48.8566, lon: 2.3522, width: 120, height: 120, unit: 'km' },
         san_francisco: { name: 'San Francisco', lat: 37.7749, lon: -122.4194, width: 73.3, height: 74.6, unit: 'mi' },
@@ -745,6 +914,10 @@
       const KM_PER_DEG_LAT = 111.32;
 
       // DOM elements
+      const sidebarEl = document.getElementById('sidebar');
+      const mobileDrawerBarEl = document.getElementById('mobileDrawerBar');
+      const mobileSummaryEl = document.getElementById('mobileSummary');
+      const btnDrawerToggleEl = document.getElementById('btnDrawerToggle');
       const citySearchEl = document.getElementById('citySearch');
       const btnSearchEl = document.getElementById('btnSearch');
       const searchResultsEl = document.getElementById('searchResults');
@@ -758,6 +931,7 @@
       const presetSelectEl = document.getElementById('presetSelect');
       const chkPngInfoCardEl = document.getElementById('chkPngInfoCard');
       const btnPngEl = document.getElementById('btnPng');
+      const btnCopyPngEl = document.getElementById('btnCopyPng');
       const btnShareEl = document.getElementById('btnShare');
       const statusBarEl = document.getElementById('statusBar');
       const statusTextEl = document.getElementById('statusText');
@@ -919,13 +1093,30 @@
         heightEl.max = String(isMi ? Math.floor(MAX_HEIGHT_KM / KM_PER_MILE) : MAX_HEIGHT_KM);
       }
 
+      const mobileMediaQuery = window.matchMedia('(max-width: 780px)');
+
+      function setMobileDrawerOpen(open) {
+        const isOpen = Boolean(open) && mobileMediaQuery.matches;
+        sidebarEl.classList.toggle('drawer-open', isOpen);
+        btnDrawerToggleEl.textContent = isOpen ? 'Close' : 'Edit';
+        btnDrawerToggleEl.setAttribute('aria-expanded', String(isOpen));
+      }
+
+      function closeMobileDrawer() {
+        if (mobileMediaQuery.matches) {
+          setMobileDrawerOpen(false);
+        }
+      }
+
       function updateInfoBox() {
         const metrics = getAreaMetrics();
-        infoPlaceEl.textContent = state.name || 'Selected Area';
-        infoPlaceEl.title = state.name || 'Selected Area';
+        const placeName = state.name || 'Selected Area';
+        infoPlaceEl.textContent = placeName;
+        infoPlaceEl.title = placeName;
         infoCoordsEl.textContent = `${state.lat.toFixed(4)}, ${state.lon.toFixed(4)}`;
         infoAreaEl.textContent = metrics.areaStr;
         infoDimsEl.textContent = metrics.dimsStr;
+        mobileSummaryEl.textContent = `${placeName} • ${metrics.dimsStr}`;
       }
 
       function syncInputsFromState() {
@@ -1041,6 +1232,7 @@
           state.heightKm = h.km;
 
           drawRectangle(true);
+          closeMobileDrawer();
           setStatus(`Updated rectangle (${formatNumber(w.raw, 1)} × ${formatNumber(h.raw, 1)} ${state.unit}).`, 'success');
         } catch (err) {
           setStatus(err.message, 'error');
@@ -1061,6 +1253,7 @@
         hideSearchResults();
         syncInputsFromState();
         drawRectangle(true);
+        closeMobileDrawer();
         setStatus(`Loaded ${preset.name} (${preset.width} × ${preset.height} ${preset.unit}).`, 'success');
       }
 
@@ -1070,7 +1263,7 @@
         searchResultsEl.innerHTML = '';
       }
 
-      function selectNominatimResult(item) {
+      function selectNominatimResult(item, shouldCloseDrawer = true) {
         const lat = Number(item.lat);
         const lon = Number(item.lon);
         if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
@@ -1100,6 +1293,9 @@
         syncInputsFromState();
         drawRectangle(true);
         hideSearchResults();
+        if (shouldCloseDrawer) {
+          closeMobileDrawer();
+        }
         setStatus(`Centered on ${item.display_name || shortName}.`, 'success');
       }
 
@@ -1133,7 +1329,7 @@
             throw new Error(`No results found for "${query}".`);
           }
 
-          selectNominatimResult(results[0]);
+          selectNominatimResult(results[0], results.length === 1);
 
           if (results.length > 1) {
             searchResultsEl.innerHTML = '';
@@ -1142,7 +1338,7 @@
               btn.type = 'button';
               btn.className = 'search-result-item';
               btn.textContent = item.display_name;
-              btn.addEventListener('click', () => selectNominatimResult(item));
+              btn.addEventListener('click', () => selectNominatimResult(item, true));
               searchResultsEl.appendChild(btn);
             });
             searchResultsEl.classList.add('open');
@@ -1284,131 +1480,138 @@
         });
       }
 
+      async function renderPng2xBlob() {
+        const provider = TILE_PROVIDERS[state.tileKey] || TILE_PROVIDERS.osmde;
+        const size = map.getSize();
+        const W = size.x;
+        const H = size.y;
+        const scale = 2;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W * scale;
+        canvas.height = H * scale;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#141821';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const mapZoom = map.getZoom();
+        const exportZoom = Math.min(Math.round(mapZoom) + 1, provider.maxZoom);
+        const tileScale = Math.pow(2, 1 - (exportZoom - mapZoom));
+        const tileDrawSize = 256 * tileScale;
+        const maxTile = Math.pow(2, exportZoom);
+
+        const centerPoint = map.project(map.getCenter(), exportZoom);
+        const halfWInTz = (W / 2) * Math.pow(2, exportZoom - mapZoom);
+        const halfHInTz = (H / 2) * Math.pow(2, exportZoom - mapZoom);
+
+        const minTx = Math.floor((centerPoint.x - halfWInTz) / 256);
+        const maxTx = Math.floor((centerPoint.x + halfWInTz) / 256);
+        const minTy = Math.max(0, Math.floor((centerPoint.y - halfHInTz) / 256));
+        const maxTy = Math.min(maxTile - 1, Math.floor((centerPoint.y + halfHInTz) / 256));
+
+        const jobs = [];
+        for (let tx = minTx; tx <= maxTx; tx++) {
+          const wrappedTx = ((tx % maxTile) + maxTile) % maxTile;
+          for (let ty = minTy; ty <= maxTy; ty++) {
+            const sub =
+              provider.subdomains.length > 0
+                ? provider.subdomains[Math.abs(wrappedTx + ty) % provider.subdomains.length]
+                : '';
+            const url = provider.url
+              .replace('{s}', sub)
+              .replace('{z}', exportZoom)
+              .replace('{x}', wrappedTx)
+              .replace('{y}', ty);
+            const dx = W + (tx * 256 - centerPoint.x) * tileScale;
+            const dy = H + (ty * 256 - centerPoint.y) * tileScale;
+            jobs.push({ url, dx, dy });
+          }
+        }
+
+        const images = await Promise.all(jobs.map((j) => loadTileImage(j.url)));
+        const loadedCount = images.filter(Boolean).length;
+        if (loadedCount === 0) {
+          throw new Error('Could not load map tiles for PNG export. Try switching the tile server.');
+        }
+
+        // Draw dark-filtered base tiles
+        ctx.save();
+        ctx.filter = TILE_FILTER;
+        images.forEach((img, idx) => {
+          if (!img) return;
+          const { dx, dy } = jobs[idx];
+          ctx.drawImage(img, dx, dy, tileDrawSize + 0.5, tileDrawSize + 0.5);
+        });
+        ctx.restore();
+
+        // Draw sleek blue rectangle (subtle translucent fill, glowing stroke, and edge dimension pills)
+        if (currentBounds) {
+          const [[south, west], [north, east]] = currentBounds;
+          const nw = map.latLngToContainerPoint([north, west]);
+          const se = map.latLngToContainerPoint([south, east]);
+          const rx = nw.x * scale;
+          const ry = nw.y * scale;
+          const rw = (se.x - nw.x) * scale;
+          const rh = (se.y - nw.y) * scale;
+
+          ctx.save();
+          ctx.fillStyle = `rgba(59, 130, 246, ${RECT_FILL_OPACITY})`;
+          ctx.fillRect(rx, ry, rw, rh);
+
+          ctx.shadowColor = 'rgba(59, 130, 246, 0.65)';
+          ctx.shadowBlur = 14;
+          ctx.strokeStyle = RECT_COLOR;
+          ctx.lineWidth = RECT_WEIGHT * scale;
+          ctx.strokeRect(rx, ry, rw, rh);
+          ctx.restore();
+
+          const disp = getDisplayDims();
+          drawEdgePill(ctx, rx + rw / 2, ry, `${formatNumber(disp.w, 1)} ${state.unit}`);
+          drawEdgePill(ctx, rx, ry + rh / 2, `${formatNumber(disp.h, 1)} ${state.unit}`);
+        }
+
+        // Infographic Info Card in top-left corner when checked
+        if (chkPngInfoCardEl.checked) {
+          drawPngInfoCard(ctx);
+        }
+
+        // Draw attribution badge in bottom-right corner
+        const attrText = provider.exportAttr;
+        ctx.save();
+        ctx.font = '22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        const textW = ctx.measureText(attrText).width;
+        const padX = 16;
+        const boxW = textW + padX * 2;
+        const boxH = 38;
+        ctx.fillStyle = 'rgba(13, 16, 23, 0.78)';
+        ctx.fillRect(canvas.width - boxW, canvas.height - boxH, boxW, boxH);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(attrText, canvas.width - boxW + padX, canvas.height - boxH / 2);
+        ctx.restore();
+
+        const blob = await new Promise((resolve, reject) => {
+          try {
+            canvas.toBlob((b) => {
+              if (b) resolve(b);
+              else reject(new Error('Failed to encode PNG image.'));
+            }, 'image/png');
+          } catch (e) {
+            reject(e);
+          }
+        });
+
+        return { blob, width: canvas.width, height: canvas.height };
+      }
+
       async function exportPng2x() {
         btnPngEl.disabled = true;
+        btnCopyPngEl.disabled = true;
         setStatus('Rendering 2× PNG export…', 'loading');
 
         try {
-          const provider = TILE_PROVIDERS[state.tileKey] || TILE_PROVIDERS.osmde;
-          const size = map.getSize();
-          const W = size.x;
-          const H = size.y;
-          const scale = 2;
-
-          const canvas = document.createElement('canvas');
-          canvas.width = W * scale;
-          canvas.height = H * scale;
-          const ctx = canvas.getContext('2d');
-
-          ctx.fillStyle = '#141821';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-          const mapZoom = map.getZoom();
-          const exportZoom = Math.min(Math.round(mapZoom) + 1, provider.maxZoom);
-          const tileScale = Math.pow(2, 1 - (exportZoom - mapZoom));
-          const tileDrawSize = 256 * tileScale;
-          const maxTile = Math.pow(2, exportZoom);
-
-          const centerPoint = map.project(map.getCenter(), exportZoom);
-          const halfWInTz = (W / 2) * Math.pow(2, exportZoom - mapZoom);
-          const halfHInTz = (H / 2) * Math.pow(2, exportZoom - mapZoom);
-
-          const minTx = Math.floor((centerPoint.x - halfWInTz) / 256);
-          const maxTx = Math.floor((centerPoint.x + halfWInTz) / 256);
-          const minTy = Math.max(0, Math.floor((centerPoint.y - halfHInTz) / 256));
-          const maxTy = Math.min(maxTile - 1, Math.floor((centerPoint.y + halfHInTz) / 256));
-
-          const jobs = [];
-          for (let tx = minTx; tx <= maxTx; tx++) {
-            const wrappedTx = ((tx % maxTile) + maxTile) % maxTile;
-            for (let ty = minTy; ty <= maxTy; ty++) {
-              const sub =
-                provider.subdomains.length > 0
-                  ? provider.subdomains[Math.abs(wrappedTx + ty) % provider.subdomains.length]
-                  : '';
-              const url = provider.url
-                .replace('{s}', sub)
-                .replace('{z}', exportZoom)
-                .replace('{x}', wrappedTx)
-                .replace('{y}', ty);
-              const dx = W + (tx * 256 - centerPoint.x) * tileScale;
-              const dy = H + (ty * 256 - centerPoint.y) * tileScale;
-              jobs.push({ url, dx, dy });
-            }
-          }
-
-          const images = await Promise.all(jobs.map((j) => loadTileImage(j.url)));
-          const loadedCount = images.filter(Boolean).length;
-          if (loadedCount === 0) {
-            throw new Error('Could not load map tiles for PNG export. Try switching the tile server.');
-          }
-
-          // Draw dark-filtered base tiles
-          ctx.save();
-          ctx.filter = TILE_FILTER;
-          images.forEach((img, idx) => {
-            if (!img) return;
-            const { dx, dy } = jobs[idx];
-            ctx.drawImage(img, dx, dy, tileDrawSize + 0.5, tileDrawSize + 0.5);
-          });
-          ctx.restore();
-
-          // Draw sleek blue rectangle (subtle translucent fill, glowing stroke, and edge dimension pills)
-          if (currentBounds) {
-            const [[south, west], [north, east]] = currentBounds;
-            const nw = map.latLngToContainerPoint([north, west]);
-            const se = map.latLngToContainerPoint([south, east]);
-            const rx = nw.x * scale;
-            const ry = nw.y * scale;
-            const rw = (se.x - nw.x) * scale;
-            const rh = (se.y - nw.y) * scale;
-
-            ctx.save();
-            ctx.fillStyle = `rgba(59, 130, 246, ${RECT_FILL_OPACITY})`;
-            ctx.fillRect(rx, ry, rw, rh);
-
-            ctx.shadowColor = 'rgba(59, 130, 246, 0.65)';
-            ctx.shadowBlur = 14;
-            ctx.strokeStyle = RECT_COLOR;
-            ctx.lineWidth = RECT_WEIGHT * scale;
-            ctx.strokeRect(rx, ry, rw, rh);
-            ctx.restore();
-
-            const disp = getDisplayDims();
-            drawEdgePill(ctx, rx + rw / 2, ry, `${formatNumber(disp.w, 1)} ${state.unit}`);
-            drawEdgePill(ctx, rx, ry + rh / 2, `${formatNumber(disp.h, 1)} ${state.unit}`);
-          }
-
-          // Infographic Info Card in top-left corner when checked
-          if (chkPngInfoCardEl.checked) {
-            drawPngInfoCard(ctx);
-          }
-
-          // Draw attribution badge in bottom-right corner
-          const attrText = provider.exportAttr;
-          ctx.save();
-          ctx.font = '22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-          const textW = ctx.measureText(attrText).width;
-          const padX = 16;
-          const boxW = textW + padX * 2;
-          const boxH = 38;
-          ctx.fillStyle = 'rgba(13, 16, 23, 0.78)';
-          ctx.fillRect(canvas.width - boxW, canvas.height - boxH, boxW, boxH);
-          ctx.fillStyle = '#cbd5e1';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(attrText, canvas.width - boxW + padX, canvas.height - boxH / 2);
-          ctx.restore();
-
-          const blob = await new Promise((resolve, reject) => {
-            try {
-              canvas.toBlob((b) => {
-                if (b) resolve(b);
-                else reject(new Error('Failed to encode PNG image.'));
-              }, 'image/png');
-            } catch (e) {
-              reject(e);
-            }
-          });
+          const { blob, width, height } = await renderPng2xBlob();
 
           const slug = (state.name || 'city_area')
             .toLowerCase()
@@ -1426,10 +1629,37 @@
           document.body.removeChild(a);
           setTimeout(() => URL.revokeObjectURL(dlUrl), 5000);
 
-          setStatus(`Saved ${filename} (${canvas.width} × ${canvas.height} px).`, 'success');
+          setStatus(`Saved ${filename} (${width} × ${height} px).`, 'success');
         } catch (err) {
           setStatus(`PNG export failed: ${err.message}`, 'error');
         } finally {
+          btnPngEl.disabled = false;
+          btnCopyPngEl.disabled = false;
+        }
+      }
+
+      async function copyPng2x() {
+        if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof ClipboardItem === 'undefined') {
+          setStatus('Clipboard image copy is not supported in this browser context. Use "Save as PNG" instead.', 'error');
+          return;
+        }
+
+        btnCopyPngEl.disabled = true;
+        btnPngEl.disabled = true;
+        setStatus('Rendering 2× PNG for clipboard…', 'loading');
+
+        try {
+          const { blob } = await renderPng2xBlob();
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          setStatus('2× PNG copied to clipboard.', 'success');
+        } catch (err) {
+          if (err && (err.name === 'NotAllowedError' || err.name === 'SecurityError')) {
+            setStatus('Clipboard image copy was blocked by the browser (clipboard image access may be restricted on file://). Use "Save as PNG" instead.', 'error');
+          } else {
+            setStatus(`Copy as PNG failed: ${err && err.message ? err.message : 'Unable to write image to clipboard.'}`, 'error');
+          }
+        } finally {
+          btnCopyPngEl.disabled = false;
           btnPngEl.disabled = false;
         }
       }
@@ -1546,6 +1776,22 @@
       }
 
       // Wire up events
+      mobileDrawerBarEl.addEventListener('click', () => {
+        setMobileDrawerOpen(!sidebarEl.classList.contains('drawer-open'));
+      });
+
+      const handleMediaChange = () => {
+        if (!mobileMediaQuery.matches) {
+          setMobileDrawerOpen(false);
+        }
+        setTimeout(() => map.invalidateSize(), 50);
+      };
+      if (mobileMediaQuery.addEventListener) {
+        mobileMediaQuery.addEventListener('change', handleMediaChange);
+      } else if (mobileMediaQuery.addListener) {
+        mobileMediaQuery.addListener(handleMediaChange);
+      }
+
       btnSearchEl.addEventListener('click', searchCity);
       citySearchEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') searchCity();
@@ -1574,6 +1820,7 @@
       });
 
       btnPngEl.addEventListener('click', exportPng2x);
+      btnCopyPngEl.addEventListener('click', copyPng2x);
       btnShareEl.addEventListener('click', copyShareLink);
 
       window.addEventListener('hashchange', () => {
