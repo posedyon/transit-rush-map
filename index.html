@@ -128,7 +128,8 @@
       color: var(--text-muted);
     }
 
-    .unit-toggle {
+    .unit-toggle,
+    .theme-toggle {
       display: inline-flex;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -137,7 +138,8 @@
       gap: 2px;
     }
 
-    .unit-btn {
+    .unit-btn,
+    .theme-btn {
       background: transparent;
       border: none;
       border-radius: 4px;
@@ -149,17 +151,26 @@
       line-height: 1.4;
     }
 
-    .unit-btn:hover:not(:disabled) {
+    .theme-btn {
+      font-family: var(--font);
+      padding: 3px 10px;
+      font-size: 11.5px;
+    }
+
+    .unit-btn:hover:not(:disabled),
+    .theme-btn:hover:not(:disabled) {
       background: var(--surface-hover);
       color: var(--text);
     }
 
-    .unit-btn.active {
+    .unit-btn.active,
+    .theme-btn.active {
       background: var(--accent);
       color: #ffffff;
     }
 
-    .unit-btn.active:hover:not(:disabled) {
+    .unit-btn.active:hover:not(:disabled),
+    .theme-btn.active:hover:not(:disabled) {
       background: var(--accent-hover);
     }
 
@@ -390,6 +401,26 @@
     /* Dark theme CSS filter on base OSM tiles only (keeps overlays crisp) */
     .leaflet-tile-pane {
       filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+    }
+
+    /* Light map mode: original unfiltered OpenStreetMap tiles + high-contrast dark edge pills */
+    #map.map-light {
+      background: #e5e7eb;
+    }
+
+    #map.map-light .leaflet-tile-pane {
+      filter: none;
+    }
+
+    #map.map-light .area-rect {
+      filter: drop-shadow(0 0 5px rgba(29, 78, 216, 0.35));
+    }
+
+    #map.map-light .edge-pill {
+      background: #0f172a;
+      border-color: rgba(29, 78, 216, 0.75);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.45);
     }
 
     /* Sleek blue rectangle glow */
@@ -769,6 +800,19 @@
       </div>
 
       <div class="sidebar-content">
+        <!-- Map Theme -->
+        <div class="section">
+          <div class="section-header-row">
+            <div class="section-title">Map Theme</div>
+            <div class="theme-toggle" role="group" aria-label="Map theme">
+              <button type="button" id="themeDark" class="theme-btn active" data-theme="dark">Dark</button>
+              <button type="button" id="themeLight" class="theme-btn" data-theme="light">Light</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
         <!-- City Search (Nominatim) -->
         <div class="section">
           <div class="section-title">City Name Search</div>
@@ -972,14 +1016,19 @@
       const TILE_FILTER = 'invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%)';
       const RECT_COLOR = '#3b82f6';
       const RECT_FILL_OPACITY = 0.08;
+      const RECT_COLOR_LIGHT = '#1d4ed8';
+      const RECT_FILL_OPACITY_LIGHT = 0.12;
       const RECT_WEIGHT = 2.5;
       const KM_PER_DEG_LAT = 111.32;
 
       // DOM elements
+      const mapEl = document.getElementById('map');
       const sidebarEl = document.getElementById('sidebar');
       const mobileDrawerBarEl = document.getElementById('mobileDrawerBar');
       const mobileSummaryEl = document.getElementById('mobileSummary');
       const btnDrawerToggleEl = document.getElementById('btnDrawerToggle');
+      const themeDarkEl = document.getElementById('themeDark');
+      const themeLightEl = document.getElementById('themeLight');
       const citySearchEl = document.getElementById('citySearch');
       const btnSearchEl = document.getElementById('btnSearch');
       const searchResultsEl = document.getElementById('searchResults');
@@ -1010,6 +1059,7 @@
         widthKm: 150,
         heightKm: 150,
         unit: 'km',
+        theme: 'dark',
         name: 'Berlin, Germany',
         activePresetKey: '',
         tileKey: 'osmde'
@@ -1284,6 +1334,37 @@
         L.marker([midLat, west], { icon: leftIcon, interactive: false, keyboard: false }).addTo(edgeLabelsGroup);
       }
 
+      function getActiveRectStyle() {
+        if (state.theme === 'light') {
+          return { color: RECT_COLOR_LIGHT, fillOpacity: RECT_FILL_OPACITY_LIGHT };
+        }
+        return { color: RECT_COLOR, fillOpacity: RECT_FILL_OPACITY };
+      }
+
+      function applyMapTheme(newTheme, silent = false) {
+        const resolved = newTheme === 'light' ? 'light' : 'dark';
+        const changed = state.theme !== resolved;
+        state.theme = resolved;
+
+        const isLight = resolved === 'light';
+        themeDarkEl.classList.toggle('active', !isLight);
+        themeLightEl.classList.toggle('active', isLight);
+        mapEl.classList.toggle('map-light', isLight);
+
+        if (rectLayer) {
+          const rectStyle = getActiveRectStyle();
+          rectLayer.setStyle({
+            color: rectStyle.color,
+            fillColor: rectStyle.color,
+            fillOpacity: rectStyle.fillOpacity
+          });
+        }
+
+        if (!silent && changed) {
+          setStatus(`Switched map theme to ${isLight ? 'Light' : 'Dark'}.`, 'info');
+        }
+      }
+
       function drawRectangle(fitView = true) {
         currentBounds = computeBounds(state.lat, state.lon, state.widthKm, state.heightKm);
 
@@ -1291,13 +1372,14 @@
           map.removeLayer(rectLayer);
         }
 
+        const rectStyle = getActiveRectStyle();
         rectLayer = L.rectangle(currentBounds, {
-          color: RECT_COLOR,
+          color: rectStyle.color,
           weight: RECT_WEIGHT,
           opacity: 0.95,
           fill: true,
-          fillColor: RECT_COLOR,
-          fillOpacity: RECT_FILL_OPACITY,
+          fillColor: rectStyle.color,
+          fillOpacity: rectStyle.fillOpacity,
           className: 'area-rect',
           interactive: false
         }).addTo(map);
@@ -1488,7 +1570,7 @@
         return t + '…';
       }
 
-      function drawEdgePill(ctx, cx, cy, label) {
+      function drawEdgePill(ctx, cx, cy, label, isLight = false) {
         ctx.save();
         ctx.font = '600 22px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
         const textW = ctx.measureText(label).width;
@@ -1498,23 +1580,23 @@
         const px = cx - pillW / 2;
         const py = cy - pillH / 2;
 
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowColor = isLight ? 'rgba(15, 23, 42, 0.45)' : 'rgba(0, 0, 0, 0.55)';
         ctx.shadowBlur = 14;
         ctx.shadowOffsetY = 4;
 
         drawRoundedRect(ctx, px, py, pillW, pillH, pillH / 2);
-        ctx.fillStyle = 'rgba(15, 19, 28, 0.92)';
+        ctx.fillStyle = isLight ? '#0f172a' : 'rgba(15, 19, 28, 0.92)';
         ctx.fill();
 
         ctx.shadowColor = 'transparent';
         ctx.shadowBlur = 0;
         ctx.shadowOffsetY = 0;
 
-        ctx.strokeStyle = 'rgba(59, 130, 246, 0.65)';
+        ctx.strokeStyle = isLight ? 'rgba(29, 78, 216, 0.8)' : 'rgba(59, 130, 246, 0.65)';
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        ctx.fillStyle = '#dbeafe';
+        ctx.fillStyle = isLight ? '#ffffff' : '#dbeafe';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(label, cx, cy + 1);
@@ -1762,8 +1844,11 @@
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
 
-        // Fill dark map background
-        ctx.fillStyle = '#141821';
+        const isLight = state.theme === 'light';
+        const rectStyle = getActiveRectStyle();
+
+        // Fill map background matching active theme
+        ctx.fillStyle = isLight ? '#e5e7eb' : '#141821';
         ctx.fillRect(0, 0, CANVAS_W, MAP_H);
 
         // Clip all map rendering cleanly to the top 1600x1100 map region
@@ -1772,9 +1857,9 @@
         ctx.rect(0, 0, CANVAS_W, MAP_H);
         ctx.clip();
 
-        // Draw dark-filtered base tiles
+        // Draw base tiles (dark-filtered in Dark mode, unfiltered original OSM in Light mode)
         ctx.save();
-        ctx.filter = TILE_FILTER;
+        ctx.filter = isLight ? 'none' : TILE_FILTER;
         images.forEach((img, idx) => {
           if (!img) return;
           const { dx, dy } = jobs[idx];
@@ -1782,7 +1867,7 @@
         });
         ctx.restore();
 
-        // Draw sleek blue rectangle (subtle translucent fill, glowing stroke, and centered edge badges)
+        // Draw sleek blue rectangle (theme-aware stroke/fill + dark edge badges)
         const zoomScale = Math.pow(2, exactZoom);
         const rw = rectW0 * zoomScale;
         const rh = rectH0 * zoomScale;
@@ -1790,19 +1875,21 @@
         const ry = (MAP_H - rh) / 2;
 
         ctx.save();
-        ctx.fillStyle = `rgba(59, 130, 246, ${RECT_FILL_OPACITY})`;
+        ctx.fillStyle = isLight
+          ? `rgba(29, 78, 216, ${RECT_FILL_OPACITY_LIGHT})`
+          : `rgba(59, 130, 246, ${RECT_FILL_OPACITY})`;
         ctx.fillRect(rx, ry, rw, rh);
 
-        ctx.shadowColor = 'rgba(59, 130, 246, 0.65)';
+        ctx.shadowColor = isLight ? 'rgba(29, 78, 216, 0.35)' : 'rgba(59, 130, 246, 0.65)';
         ctx.shadowBlur = 14;
-        ctx.strokeStyle = RECT_COLOR;
+        ctx.strokeStyle = rectStyle.color;
         ctx.lineWidth = 4;
         ctx.strokeRect(rx, ry, rw, rh);
         ctx.restore();
 
         const disp = getDisplayDims();
-        drawEdgePill(ctx, rx + rw / 2, ry, `${formatNumber(disp.w, 1)} ${state.unit}`);
-        drawEdgePill(ctx, rx, ry + rh / 2, `${formatNumber(disp.h, 1)} ${state.unit}`);
+        drawEdgePill(ctx, rx + rw / 2, ry, `${formatNumber(disp.w, 1)} ${state.unit}`, isLight);
+        drawEdgePill(ctx, rx, ry + rh / 2, `${formatNumber(disp.h, 1)} ${state.unit}`, isLight);
 
         // Subtle OpenStreetMap attribution in bottom-right corner of map canvas above footer bar
         const attrText = provider.exportAttr;
@@ -1910,6 +1997,7 @@
         params.set('w', String(disp.w));
         params.set('h', String(disp.h));
         params.set('unit', state.unit);
+        if (state.theme === 'light') params.set('theme', 'light');
         if (state.name) params.set('name', state.name);
         if (state.tileKey && state.tileKey !== 'osmde') params.set('tiles', state.tileKey);
         params.set('clat', center.lat.toFixed(6));
@@ -1972,6 +2060,8 @@
 
         const unitParam = params.get('unit');
         const unit = unitParam === 'mi' ? 'mi' : 'km';
+        const themeParam = params.get('theme');
+        const theme = themeParam === 'light' ? 'light' : 'dark';
         const w = Number(params.get('w'));
         const h = Number(params.get('h'));
         const tiles = params.get('tiles');
@@ -1991,6 +2081,7 @@
         state.activePresetKey = matchedPreset;
         presetSelectEl.value = matchedPreset;
 
+        applyMapTheme(theme, true);
         setTileProvider(state.tileKey);
         syncInputsFromState();
 
@@ -2064,6 +2155,9 @@
         });
       });
 
+      themeDarkEl.addEventListener('click', () => applyMapTheme('dark'));
+      themeLightEl.addEventListener('click', () => applyMapTheme('light'));
+
       unitKmEl.addEventListener('click', () => switchUnit('km'));
       unitMiEl.addEventListener('click', () => switchUnit('mi'));
 
@@ -2093,6 +2187,7 @@
 
       // Initial render
       if (!loadFromUrl()) {
+        applyMapTheme(state.theme, true);
         setTileProvider(state.tileKey);
         syncInputsFromState();
         drawRectangle(true);
