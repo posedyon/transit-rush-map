@@ -128,8 +128,7 @@
       color: var(--text-muted);
     }
 
-    .unit-toggle,
-    .theme-toggle {
+    .unit-toggle {
       display: inline-flex;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -138,8 +137,7 @@
       gap: 2px;
     }
 
-    .unit-btn,
-    .theme-btn {
+    .unit-btn {
       background: transparent;
       border: none;
       border-radius: 4px;
@@ -151,27 +149,52 @@
       line-height: 1.4;
     }
 
-    .theme-btn {
-      font-family: var(--font);
-      padding: 3px 10px;
-      font-size: 11.5px;
-    }
-
-    .unit-btn:hover:not(:disabled),
-    .theme-btn:hover:not(:disabled) {
+    .unit-btn:hover:not(:disabled) {
       background: var(--surface-hover);
       color: var(--text);
     }
 
-    .unit-btn.active,
-    .theme-btn.active {
+    .unit-btn.active {
       background: var(--accent);
       color: #ffffff;
     }
 
-    .unit-btn.active:hover:not(:disabled),
+    .unit-btn.active:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .theme-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .theme-btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: #3a445b;
+      color: var(--text);
+    }
+
+    .theme-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
     .theme-btn.active:hover:not(:disabled) {
       background: var(--accent-hover);
+      border-color: var(--accent-hover);
     }
 
     .input-row {
@@ -398,54 +421,65 @@
       background: #141821;
     }
 
-    /* Dark theme CSS filter on base OSM tiles only (keeps overlays crisp) */
-    .leaflet-tile-pane {
+    /* Dark theme CSS filter scoped strictly to Dark mode */
+    #map.theme-dark .leaflet-tile-pane {
       filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
     }
 
-    /* Light map mode: original unfiltered OpenStreetMap tiles + high-contrast dark edge pills */
-    #map.map-light {
+    /* Light, Hybrid & Satellite modes render completely unfiltered */
+    #map.theme-light {
       background: #e5e7eb;
     }
 
-    #map.map-light .leaflet-tile-pane {
+    #map.theme-light .leaflet-tile-pane,
+    #map.theme-hybrid .leaflet-tile-pane,
+    #map.theme-satellite .leaflet-tile-pane {
       filter: none;
     }
 
-    #map.map-light .area-rect {
-      filter: drop-shadow(0 0 5px rgba(29, 78, 216, 0.35));
-    }
-
-    #map.map-light .edge-pill {
-      background: #0f172a;
-      border-color: rgba(29, 78, 216, 0.75);
-      color: #ffffff;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.45);
-    }
-
-    /* Sleek blue rectangle glow */
+    /* Sleek rectangle glow per map theme */
     .area-rect {
       filter: drop-shadow(0 0 6px rgba(59, 130, 246, 0.55));
     }
 
-    /* Rectangle edge dimension pill badges */
+    #map.theme-light .area-rect {
+      filter: drop-shadow(0 0 5px rgba(29, 78, 216, 0.35));
+    }
+
+    #map.theme-hybrid .area-rect,
+    #map.theme-satellite .area-rect {
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.65));
+    }
+
+    /* Rectangle edge dimension pill badges (consistent dark pill across all 4 themes) */
     .edge-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       padding: 3px 9px;
       border-radius: 999px;
-      background: rgba(15, 19, 28, 0.92);
-      border: 1px solid rgba(59, 130, 246, 0.6);
-      color: #dbeafe;
+      background: #0f172a;
+      border: 1px solid rgba(59, 130, 246, 0.7);
+      color: #ffffff;
       font-family: var(--mono);
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.01em;
       white-space: nowrap;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5), 0 0 8px rgba(59, 130, 246, 0.28);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.55), 0 0 8px rgba(59, 130, 246, 0.25);
       transform: translate(-50%, -50%);
       pointer-events: none;
+    }
+
+    #map.theme-light .edge-pill {
+      border-color: rgba(29, 78, 216, 0.8);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.45);
+    }
+
+    #map.theme-hybrid .edge-pill,
+    #map.theme-satellite .edge-pill {
+      border-color: rgba(56, 189, 248, 0.75);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65), 0 0 8px rgba(56, 189, 248, 0.3);
     }
 
     /* Dark styling for Leaflet controls & scale bar */
@@ -802,12 +836,12 @@
       <div class="sidebar-content">
         <!-- Map Theme -->
         <div class="section">
-          <div class="section-header-row">
-            <div class="section-title">Map Theme</div>
-            <div class="theme-toggle" role="group" aria-label="Map theme">
-              <button type="button" id="themeDark" class="theme-btn active" data-theme="dark">Dark</button>
-              <button type="button" id="themeLight" class="theme-btn" data-theme="light">Light</button>
-            </div>
+          <div class="section-title">Map Theme</div>
+          <div class="theme-grid" role="group" aria-label="Map theme">
+            <button type="button" id="themeDark" class="theme-btn active" data-theme="dark">Dark</button>
+            <button type="button" id="themeLight" class="theme-btn" data-theme="light">Light</button>
+            <button type="button" id="themeHybrid" class="theme-btn" data-theme="hybrid">Hybrid</button>
+            <button type="button" id="themeSatellite" class="theme-btn" data-theme="satellite">Satellite</button>
           </div>
         </div>
 
@@ -1013,11 +1047,39 @@
         washington: { name: 'Washington', country: 'United States', lat: 38.9072, lon: -77.0369, width: 74.6, height: 74.6, unit: 'mi' }
       };
 
+      const ESRI_IMAGERY_PROVIDER = {
+        label: 'Esri World Imagery',
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        subdomains: [],
+        maxZoom: 18,
+        attribution: 'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a> &mdash; Source: Esri, Maxar, Earthstar Geographics',
+        exportAttr: '© Esri, Maxar, Earthstar Geographics'
+      };
+
+      const ESRI_TRANSPORTATION_PROVIDER = {
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',
+        subdomains: [],
+        maxZoom: 18
+      };
+
+      const ESRI_BOUNDARIES_PLACES_PROVIDER = {
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+        subdomains: [],
+        maxZoom: 18,
+        attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+        exportAttr: 'Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors'
+      };
+
+      const VALID_THEMES = ['dark', 'light', 'hybrid', 'satellite'];
+      const THEME_LABELS = { dark: 'Dark', light: 'Light', hybrid: 'Hybrid', satellite: 'Satellite' };
+
       const TILE_FILTER = 'invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%)';
       const RECT_COLOR = '#3b82f6';
       const RECT_FILL_OPACITY = 0.08;
       const RECT_COLOR_LIGHT = '#1d4ed8';
       const RECT_FILL_OPACITY_LIGHT = 0.12;
+      const RECT_COLOR_SATELLITE = '#38bdf8';
+      const RECT_FILL_OPACITY_SATELLITE = 0.14;
       const RECT_WEIGHT = 2.5;
       const KM_PER_DEG_LAT = 111.32;
 
@@ -1029,6 +1091,8 @@
       const btnDrawerToggleEl = document.getElementById('btnDrawerToggle');
       const themeDarkEl = document.getElementById('themeDark');
       const themeLightEl = document.getElementById('themeLight');
+      const themeHybridEl = document.getElementById('themeHybrid');
+      const themeSatelliteEl = document.getElementById('themeSatellite');
       const citySearchEl = document.getElementById('citySearch');
       const btnSearchEl = document.getElementById('btnSearch');
       const searchResultsEl = document.getElementById('searchResults');
@@ -1066,6 +1130,8 @@
       };
 
       let tileLayer = null;
+      let transportOverlayLayer = null;
+      let labelOverlayLayer = null;
       let rectLayer = null;
       let currentBounds = null;
       let lastWrittenHash = '';
@@ -1077,6 +1143,15 @@
         zoomControl: true,
         attributionControl: true
       }).setView([state.lat, state.lon], 7);
+
+      // Dedicated panes for Hybrid Esri reference overlays: above base imagery (200), below rectangle (400)
+      const transportPane = map.createPane('transportPane');
+      transportPane.style.zIndex = 340;
+      transportPane.style.pointerEvents = 'none';
+
+      const labelsPane = map.createPane('labelsPane');
+      labelsPane.style.zIndex = 350;
+      labelsPane.style.pointerEvents = 'none';
 
       // Metric-only scale bar in bottom-right corner
       L.control.scale({ position: 'bottomright', imperial: false }).addTo(map);
@@ -1096,6 +1171,21 @@
           .replace(/"/g, '&quot;');
       }
 
+      function removeBaseAndLabelLayers() {
+        if (tileLayer) {
+          map.removeLayer(tileLayer);
+          tileLayer = null;
+        }
+        if (transportOverlayLayer) {
+          map.removeLayer(transportOverlayLayer);
+          transportOverlayLayer = null;
+        }
+        if (labelOverlayLayer) {
+          map.removeLayer(labelOverlayLayer);
+          labelOverlayLayer = null;
+        }
+      }
+
       function setTileProvider(key, isAutoFallback = false) {
         const provider = TILE_PROVIDERS[key] || TILE_PROVIDERS.osmde;
         const resolvedKey = TILE_PROVIDERS[key] ? key : 'osmde';
@@ -1104,9 +1194,16 @@
         tileSelectEl.value = resolvedKey;
         tileErrorCount = 0;
 
-        if (tileLayer) {
-          map.removeLayer(tileLayer);
+        if (!isAutoFallback) {
+          triedFallbacks.clear();
         }
+
+        // Only mount OSM tiles when Dark or Light theme is active
+        if (state.theme === 'hybrid' || state.theme === 'satellite') {
+          return;
+        }
+
+        removeBaseAndLabelLayers();
 
         const opts = {
           maxZoom: provider.maxZoom,
@@ -1144,9 +1241,51 @@
         if (rectLayer) {
           rectLayer.bringToFront();
         }
+      }
 
-        if (!isAutoFallback) {
-          triedFallbacks.clear();
+      function mountSatelliteLayers(includeReferenceOverlays) {
+        removeBaseAndLabelLayers();
+
+        // 1. Base Satellite: Esri World Imagery
+        tileLayer = L.tileLayer(ESRI_IMAGERY_PROVIDER.url, {
+          maxZoom: ESRI_IMAGERY_PROVIDER.maxZoom,
+          crossOrigin: 'anonymous',
+          referrerPolicy: 'strict-origin-when-cross-origin',
+          attribution: includeReferenceOverlays
+            ? ESRI_BOUNDARIES_PLACES_PROVIDER.attribution
+            : ESRI_IMAGERY_PROVIDER.attribution
+        }).addTo(map);
+
+        if (includeReferenceOverlays) {
+          // 2. Transparent Roads Overlay: Esri World Transportation
+          transportOverlayLayer = L.tileLayer(ESRI_TRANSPORTATION_PROVIDER.url, {
+            pane: 'transportPane',
+            maxZoom: ESRI_TRANSPORTATION_PROVIDER.maxZoom,
+            crossOrigin: 'anonymous',
+            referrerPolicy: 'strict-origin-when-cross-origin'
+          }).addTo(map);
+
+          // 3. Transparent Labels & Boundaries Overlay: Esri World Boundaries and Places
+          labelOverlayLayer = L.tileLayer(ESRI_BOUNDARIES_PLACES_PROVIDER.url, {
+            pane: 'labelsPane',
+            maxZoom: ESRI_BOUNDARIES_PLACES_PROVIDER.maxZoom,
+            crossOrigin: 'anonymous',
+            referrerPolicy: 'strict-origin-when-cross-origin'
+          }).addTo(map);
+        }
+
+        if (rectLayer) {
+          rectLayer.bringToFront();
+        }
+      }
+
+      function syncMapLayersForTheme() {
+        if (state.theme === 'hybrid') {
+          mountSatelliteLayers(true);
+        } else if (state.theme === 'satellite') {
+          mountSatelliteLayers(false);
+        } else {
+          setTileProvider(state.tileKey, true);
         }
       }
 
@@ -1336,20 +1475,52 @@
 
       function getActiveRectStyle() {
         if (state.theme === 'light') {
-          return { color: RECT_COLOR_LIGHT, fillOpacity: RECT_FILL_OPACITY_LIGHT };
+          return {
+            color: RECT_COLOR_LIGHT,
+            fillRgba: `rgba(29, 78, 216, ${RECT_FILL_OPACITY_LIGHT})`,
+            fillOpacity: RECT_FILL_OPACITY_LIGHT,
+            shadowColor: 'rgba(29, 78, 216, 0.35)',
+            pillBorder: 'rgba(29, 78, 216, 0.8)'
+          };
         }
-        return { color: RECT_COLOR, fillOpacity: RECT_FILL_OPACITY };
+        if (state.theme === 'hybrid' || state.theme === 'satellite') {
+          return {
+            color: RECT_COLOR_SATELLITE,
+            fillRgba: `rgba(56, 189, 248, ${RECT_FILL_OPACITY_SATELLITE})`,
+            fillOpacity: RECT_FILL_OPACITY_SATELLITE,
+            shadowColor: 'rgba(56, 189, 248, 0.65)',
+            pillBorder: 'rgba(56, 189, 248, 0.8)'
+          };
+        }
+        return {
+          color: RECT_COLOR,
+          fillRgba: `rgba(59, 130, 246, ${RECT_FILL_OPACITY})`,
+          fillOpacity: RECT_FILL_OPACITY,
+          shadowColor: 'rgba(59, 130, 246, 0.65)',
+          pillBorder: 'rgba(59, 130, 246, 0.7)'
+        };
       }
 
       function applyMapTheme(newTheme, silent = false) {
-        const resolved = newTheme === 'light' ? 'light' : 'dark';
-        const changed = state.theme !== resolved;
+        const resolved = VALID_THEMES.includes(newTheme) ? newTheme : 'dark';
+        const prevTheme = state.theme;
+        const changed = prevTheme !== resolved;
+        if (!changed && tileLayer) return;
         state.theme = resolved;
 
-        const isLight = resolved === 'light';
-        themeDarkEl.classList.toggle('active', !isLight);
-        themeLightEl.classList.toggle('active', isLight);
-        mapEl.classList.toggle('map-light', isLight);
+        themeDarkEl.classList.toggle('active', resolved === 'dark');
+        themeLightEl.classList.toggle('active', resolved === 'light');
+        themeHybridEl.classList.toggle('active', resolved === 'hybrid');
+        themeSatelliteEl.classList.toggle('active', resolved === 'satellite');
+
+        mapEl.classList.remove('theme-dark', 'theme-light', 'theme-hybrid', 'theme-satellite');
+        mapEl.classList.add('theme-' + resolved);
+
+        const prevWasOsm = prevTheme === 'dark' || prevTheme === 'light';
+        const nextIsOsm = resolved === 'dark' || resolved === 'light';
+        if (!tileLayer || prevWasOsm !== nextIsOsm || resolved === 'hybrid' || resolved === 'satellite') {
+          syncMapLayersForTheme();
+        }
 
         if (rectLayer) {
           const rectStyle = getActiveRectStyle();
@@ -1361,7 +1532,7 @@
         }
 
         if (!silent && changed) {
-          setStatus(`Switched map theme to ${isLight ? 'Light' : 'Dark'}.`, 'info');
+          setStatus(`Switched map theme to ${THEME_LABELS[resolved]}.`, 'info');
         }
       }
 
@@ -1570,7 +1741,7 @@
         return t + '…';
       }
 
-      function drawEdgePill(ctx, cx, cy, label, isLight = false) {
+      function drawEdgePill(ctx, cx, cy, label, pillBorder = 'rgba(59, 130, 246, 0.7)') {
         ctx.save();
         ctx.font = '600 22px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
         const textW = ctx.measureText(label).width;
@@ -1580,23 +1751,23 @@
         const px = cx - pillW / 2;
         const py = cy - pillH / 2;
 
-        ctx.shadowColor = isLight ? 'rgba(15, 23, 42, 0.45)' : 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
         ctx.shadowBlur = 14;
         ctx.shadowOffsetY = 4;
 
         drawRoundedRect(ctx, px, py, pillW, pillH, pillH / 2);
-        ctx.fillStyle = isLight ? '#0f172a' : 'rgba(15, 19, 28, 0.92)';
+        ctx.fillStyle = '#0f172a';
         ctx.fill();
 
         ctx.shadowColor = 'transparent';
         ctx.shadowBlur = 0;
         ctx.shadowOffsetY = 0;
 
-        ctx.strokeStyle = isLight ? 'rgba(29, 78, 216, 0.8)' : 'rgba(59, 130, 246, 0.65)';
+        ctx.strokeStyle = pillBorder;
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        ctx.fillStyle = isLight ? '#ffffff' : '#dbeafe';
+        ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(label, cx, cy + 1);
@@ -1752,7 +1923,14 @@
       }
 
       async function renderPng2xBlob() {
-        const provider = TILE_PROVIDERS[state.tileKey] || TILE_PROVIDERS.osmde;
+        const theme = state.theme;
+        const isSatelliteBase = theme === 'hybrid' || theme === 'satellite';
+        const isHybrid = theme === 'hybrid';
+        const provider = isSatelliteBase
+          ? ESRI_IMAGERY_PROVIDER
+          : (TILE_PROVIDERS[state.tileKey] || TILE_PROVIDERS.osmde);
+        const providerCacheKey = isSatelliteBase ? 'esri_imagery' : state.tileKey;
+
         const CANVAS_W = 1600;
         const MAP_H = 1100;
         const includeFooter = chkPngInfoCardEl.checked;
@@ -1777,11 +1955,13 @@
         const rawExactZoom = Math.min(Math.log2(availW / rectW0), Math.log2(availH / rectH0));
         const exactZoom = Math.max(1, Math.min(rawExactZoom, provider.maxZoom));
 
-        // Probe @2x tile support once per provider, falling back cleanly to standard tiles
+        // Probe @2x tile support once per PNG-based provider, falling back cleanly to standard tiles
         let use2x = false;
         const zoomFor2x = Math.max(1, Math.min(Math.ceil(exactZoom - 1), provider.maxZoom));
-        if (providerSupports2x.has(state.tileKey)) {
-          use2x = providerSupports2x.get(state.tileKey);
+        if (isSatelliteBase) {
+          use2x = false;
+        } else if (providerSupports2x.has(providerCacheKey)) {
+          use2x = providerSupports2x.get(providerCacheKey);
         } else {
           const maxTileProbe = Math.pow(2, zoomFor2x);
           const probeTx = ((Math.floor((centerX0 * maxTileProbe) / 256) % maxTileProbe) + maxTileProbe) % maxTileProbe;
@@ -1789,7 +1969,7 @@
           const probeUrl = buildTileUrl(provider, zoomFor2x, probeTx, probeTy, true);
           const probeImg = await loadTileImage(probeUrl);
           use2x = Boolean(probeImg && probeImg.naturalWidth >= 512);
-          providerSupports2x.set(state.tileKey, use2x);
+          providerSupports2x.set(providerCacheKey, use2x);
         }
 
         const tileZoom = use2x
@@ -1821,12 +2001,33 @@
           }
         }
 
-        let images = await Promise.all(jobs.map((j) => loadTileImage(j.url)));
+        // For Hybrid mode, also fetch Esri World_Transportation and World_Boundaries_and_Places in parallel
+        const transportImagesPromise = isHybrid
+          ? Promise.all(
+              jobs.map((j) =>
+                loadTileImage(buildTileUrl(ESRI_TRANSPORTATION_PROVIDER, tileZoom, j.wrappedTx, j.ty, false))
+              )
+            )
+          : Promise.resolve([]);
+
+        const boundariesImagesPromise = isHybrid
+          ? Promise.all(
+              jobs.map((j) =>
+                loadTileImage(buildTileUrl(ESRI_BOUNDARIES_PLACES_PROVIDER, tileZoom, j.wrappedTx, j.ty, false))
+              )
+            )
+          : Promise.resolve([]);
+
+        let [images, transportImages, boundariesImages] = await Promise.all([
+          Promise.all(jobs.map((j) => loadTileImage(j.url))),
+          transportImagesPromise,
+          boundariesImagesPromise
+        ]);
         let loadedCount = images.filter(Boolean).length;
 
         // Safety fallback to standard tiles if @2x tiles failed mid-fetch
         if (loadedCount === 0 && use2x) {
-          providerSupports2x.set(state.tileKey, false);
+          providerSupports2x.set(providerCacheKey, false);
           images = await Promise.all(
             jobs.map((j) => loadTileImage(buildTileUrl(provider, tileZoom, j.wrappedTx, j.ty, false)))
           );
@@ -1834,7 +2035,7 @@
         }
 
         if (loadedCount === 0) {
-          throw new Error('Could not load map tiles for PNG export. Try switching the tile server.');
+          throw new Error('Could not load map tiles for PNG export. Try switching the map theme or tile server.');
         }
 
         const canvas = document.createElement('canvas');
@@ -1844,11 +2045,10 @@
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
 
-        const isLight = state.theme === 'light';
         const rectStyle = getActiveRectStyle();
 
         // Fill map background matching active theme
-        ctx.fillStyle = isLight ? '#e5e7eb' : '#141821';
+        ctx.fillStyle = theme === 'light' ? '#e5e7eb' : '#141821';
         ctx.fillRect(0, 0, CANVAS_W, MAP_H);
 
         // Clip all map rendering cleanly to the top 1600x1100 map region
@@ -1857,15 +2057,32 @@
         ctx.rect(0, 0, CANVAS_W, MAP_H);
         ctx.clip();
 
-        // Draw base tiles (dark-filtered in Dark mode, unfiltered original OSM in Light mode)
+        // 1. Draw base tiles (dark-filtered strictly in Dark mode; unfiltered in Light, Hybrid, Satellite)
         ctx.save();
-        ctx.filter = isLight ? 'none' : TILE_FILTER;
+        ctx.filter = theme === 'dark' ? TILE_FILTER : 'none';
         images.forEach((img, idx) => {
           if (!img) return;
           const { dx, dy } = jobs[idx];
           ctx.drawImage(img, dx, dy, tileDrawSize + 0.5, tileDrawSize + 0.5);
         });
         ctx.restore();
+
+        // 2 & 3. Composite Esri World_Transportation then World_Boundaries_and_Places in Hybrid mode
+        if (isHybrid) {
+          ctx.save();
+          ctx.filter = 'none';
+          transportImages.forEach((img, idx) => {
+            if (!img) return;
+            const { dx, dy } = jobs[idx];
+            ctx.drawImage(img, dx, dy, tileDrawSize + 0.5, tileDrawSize + 0.5);
+          });
+          boundariesImages.forEach((img, idx) => {
+            if (!img) return;
+            const { dx, dy } = jobs[idx];
+            ctx.drawImage(img, dx, dy, tileDrawSize + 0.5, tileDrawSize + 0.5);
+          });
+          ctx.restore();
+        }
 
         // Draw sleek blue rectangle (theme-aware stroke/fill + dark edge badges)
         const zoomScale = Math.pow(2, exactZoom);
@@ -1875,12 +2092,10 @@
         const ry = (MAP_H - rh) / 2;
 
         ctx.save();
-        ctx.fillStyle = isLight
-          ? `rgba(29, 78, 216, ${RECT_FILL_OPACITY_LIGHT})`
-          : `rgba(59, 130, 246, ${RECT_FILL_OPACITY})`;
+        ctx.fillStyle = rectStyle.fillRgba;
         ctx.fillRect(rx, ry, rw, rh);
 
-        ctx.shadowColor = isLight ? 'rgba(29, 78, 216, 0.35)' : 'rgba(59, 130, 246, 0.65)';
+        ctx.shadowColor = rectStyle.shadowColor;
         ctx.shadowBlur = 14;
         ctx.strokeStyle = rectStyle.color;
         ctx.lineWidth = 4;
@@ -1888,11 +2103,11 @@
         ctx.restore();
 
         const disp = getDisplayDims();
-        drawEdgePill(ctx, rx + rw / 2, ry, `${formatNumber(disp.w, 1)} ${state.unit}`, isLight);
-        drawEdgePill(ctx, rx, ry + rh / 2, `${formatNumber(disp.h, 1)} ${state.unit}`, isLight);
+        drawEdgePill(ctx, rx + rw / 2, ry, `${formatNumber(disp.w, 1)} ${state.unit}`, rectStyle.pillBorder);
+        drawEdgePill(ctx, rx, ry + rh / 2, `${formatNumber(disp.h, 1)} ${state.unit}`, rectStyle.pillBorder);
 
-        // Subtle OpenStreetMap attribution in bottom-right corner of map canvas above footer bar
-        const attrText = provider.exportAttr;
+        // Subtle attribution in bottom-right corner of map canvas above footer bar
+        const attrText = isHybrid ? ESRI_BOUNDARIES_PLACES_PROVIDER.exportAttr : provider.exportAttr;
         ctx.save();
         ctx.font = '500 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
         const textW = ctx.measureText(attrText).width;
@@ -1909,7 +2124,7 @@
 
         ctx.restore(); // end map clip
 
-        // Separate 1600x140 bottom info footer bar
+        // Separate 1600x220 bottom info footer bar
         if (includeFooter) {
           drawPngFooter(ctx, CANVAS_W, MAP_H, FOOTER_H);
         }
@@ -1997,7 +2212,7 @@
         params.set('w', String(disp.w));
         params.set('h', String(disp.h));
         params.set('unit', state.unit);
-        if (state.theme === 'light') params.set('theme', 'light');
+        if (state.theme && state.theme !== 'dark') params.set('theme', state.theme);
         if (state.name) params.set('name', state.name);
         if (state.tileKey && state.tileKey !== 'osmde') params.set('tiles', state.tileKey);
         params.set('clat', center.lat.toFixed(6));
@@ -2061,7 +2276,7 @@
         const unitParam = params.get('unit');
         const unit = unitParam === 'mi' ? 'mi' : 'km';
         const themeParam = params.get('theme');
-        const theme = themeParam === 'light' ? 'light' : 'dark';
+        const theme = VALID_THEMES.includes(themeParam) ? themeParam : 'dark';
         const w = Number(params.get('w'));
         const h = Number(params.get('h'));
         const tiles = params.get('tiles');
@@ -2082,7 +2297,9 @@
         presetSelectEl.value = matchedPreset;
 
         applyMapTheme(theme, true);
-        setTileProvider(state.tileKey);
+        if (state.theme === 'dark' || state.theme === 'light') {
+          setTileProvider(state.tileKey);
+        }
         syncInputsFromState();
 
         const clat = Number(params.get('clat'));
@@ -2157,6 +2374,8 @@
 
       themeDarkEl.addEventListener('click', () => applyMapTheme('dark'));
       themeLightEl.addEventListener('click', () => applyMapTheme('light'));
+      themeHybridEl.addEventListener('click', () => applyMapTheme('hybrid'));
+      themeSatelliteEl.addEventListener('click', () => applyMapTheme('satellite'));
 
       unitKmEl.addEventListener('click', () => switchUnit('km'));
       unitMiEl.addEventListener('click', () => switchUnit('mi'));
@@ -2170,7 +2389,11 @@
       tileSelectEl.addEventListener('change', () => {
         const key = tileSelectEl.value;
         setTileProvider(key);
-        setStatus(`Switched tile server to ${TILE_PROVIDERS[key].label}.`, 'info');
+        if (state.theme === 'hybrid' || state.theme === 'satellite') {
+          setStatus(`Saved OSM tile server (${TILE_PROVIDERS[key].label}) for Dark/Light modes.`, 'info');
+        } else {
+          setStatus(`Switched tile server to ${TILE_PROVIDERS[key].label}.`, 'info');
+        }
       });
 
       btnPngEl.addEventListener('click', exportPng2x);
